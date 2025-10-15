@@ -9,6 +9,7 @@
 #include "db_parser.h"
 #include "product_parser.h"
 #include "util.h"
+#include "mydatastore.h"
 
 using namespace std;
 struct ProdNameSorter {
@@ -29,9 +30,7 @@ int main(int argc, char* argv[])
      * Declare your derived DataStore object here replacing
      *  DataStore type to your derived type
      ****************/
-    DataStore ds;
-
-
+    MyDataStore ds;
 
     // Instantiate the individual section and product parsers we want
     ProductSectionParser* productSectionParser = new ProductSectionParser;
@@ -96,13 +95,61 @@ int main(int argc, char* argv[])
                     ofstream ofile(filename.c_str());
                     ds.dump(ofile);
                     ofile.close();
+                    ofile.flush();
                 }
                 done = true;
             }
 	    /* Add support for other commands here */
+            else if ( cmd == "ADD") {
+                string username;
+                int hit_result_index;
+                                
+                if (!(ss >> username)) {
+                  cout << "Invalid request" << endl;
+                  continue;
+                }
+                if (!(ss >> hit_result_index)) {
+                  cout << "Invalid request" << endl;
+                  continue;
+                }
+                
+                hit_result_index--;
 
+                if(hit_result_index < 0 or hit_result_index >= (int)hits.size()){
+                  cout << "Invalid request" << endl;
+                  continue;
+                }
+                if (!ds.getUser(username)) {
+                  cout << "Invalid request" << endl;
+                  continue;
+                }
+                ds.addToCart(username, hits[hit_result_index]);
+            } 
+            else if ( cmd == "VIEWCART") {
+               string username;
+               if (!(ss >> username)) {
+                  cout << "Invalid username" << endl;
+                  continue;
+                }
+                if (!ds.getUser(username)) {
+                  cout << "Invalid username" << endl;
+                  continue;
+                }
+               ds.viewCart(username);
+            }
 
-
+            else if ( cmd == "BUYCART") {
+               string username;
+               if (!(ss >> username)) {
+                  cout << "Invalid username" << endl;
+                  continue;
+                }
+                if (!ds.getUser(username)) {
+                  cout << "Invalid username" << endl;
+                  continue;
+                }
+               ds.buyCart(username);
+            }
 
             else {
                 cout << "Unknown command" << endl;
